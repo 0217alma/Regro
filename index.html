@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>REGRO — Smart Expiration Tracking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+--green: #4caf50;
+--green-deep: #2e7d32;
+--green-soft: #a5d6a7;
+--green-wash: #edf6ec;
+--cream: #faf8f2;
+--paper: #fffdf8;
+--beige: #f2efe7;
+--ink: #171a16;
+--muted: #667065;
+--line: rgba(26, 34, 25, 0.08);
+--card: rgba(255,255,255,0.84);
+--shadow: 0 20px 60px rgba(28, 43, 24, 0.08);
+--shadow-soft: 0 14px 30px rgba(27, 41, 24, 0.06);
+--shadow-float: 0 28px 70px rgba(35, 57, 30, 0.12);
+--radius-xl: 32px;
+--radius-lg: 24px;
+--radius-md: 18px;
+--radius-sm: 14px;
+--max: 1240px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+font-family: 'Manrope', sans-serif;
+color: var(--ink);
+background:
+radial-gradient(circle at top left, rgba(165,214,167,0.18), transparent 28%),
+radial-gradient(circle at 85% 10%, rgba(76,175,80,0.08), transparent 18%),
+linear-gradient(180deg, #f8f6ef 0%, #fcfbf7 48%, #f7f4ee 100%);
+line-height: 1.5;
+position: relative;
+}
+body::before {
+content: "";
+position: fixed;
+inset: 0;
+pointer-events: none;
+opacity: 0.25;
+background-image: radial-gradient(rgba(30,45,25,0.06) 0.6px, transparent 0.6px);
+background-size: 18px 18px;
+mask-image: linear-gradient(180deg, rgba(0,0,0,0.25), transparent 70%);
+}
+
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; }
+
+.shell { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; }
+.eyebrow {
+display: inline-flex; align-items: center; gap: 10px;
+padding: 10px 16px; border-radius: 999px;
+background: rgba(255,255,255,0.68); border: 1px solid rgba(46,125,50,0.14);
+color: var(--green-deep); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+backdrop-filter: blur(18px);
+}
+.eyebrow::before {
+content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+box-shadow: 0 0 0 6px rgba(76,175,80,0.12);
+}
+
+.section { padding: 110px 0; position: relative; }
+.section + .section::before {
+content: "";
+position: absolute;
+top: 0;
+left: 50%;
+transform: translateX(-50%);
+width: min(92%, 1180px);
+height: 1px;
+background: linear-gradient(90deg, transparent, rgba(23,26,22,0.08), transparent);
+}
+.section-head { max-width: 760px; margin-bottom: 48px; }
+.section-kicker {
+display: flex; align-items: center; gap: 14px; margin-bottom: 18px; color: #768173; font-size: 12px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+}
+.section-kicker::before {
+content: ""; width: 42px; height: 1px; background: rgba(23,26,22,0.14);
+}
+.section-head h2 {
+font-family: 'Cormorant Garamond', serif; font-size: clamp(2.7rem, 4vw, 4.5rem);
+line-height: 0.95; letter-spacing: -0.04em; margin: 14px 0 16px;
+}
+.section-head p { color: var(--muted); font-size: 1.08rem; max-width: 620px; }
+
+.site-nav {
+position: sticky; top: 0; z-index: 50;
+backdrop-filter: blur(18px);
+background: rgba(250,248,242,0.74);
+border-bottom: 1px solid rgba(23,26,22,0.06);
+}
+.site-nav .shell { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+.brand {
+display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: 0.02em;
+}
+.brand-mark {
+width: 42px; height: 42px; border-radius: 14px;
+background: linear-gradient(160deg, var(--green) 0%, var(--green-deep) 100%);
+color: white; display: grid; place-items: center; box-shadow: var(--shadow-soft);
+font-size: 20px;
+}
+.nav-links { display: flex; gap: 24px; align-items: center; color: #435043; }
+.nav-links a { font-size: 14px; font-weight: 700; position: relative; }
+.nav-links a::after {
+content: ""; position: absolute; left: 0; bottom: -6px; width: 0; height: 2px;
+background: var(--green); transition: width 0.25s ease;
+}
+.nav-links a:hover::after { width: 100%; }
+
+.hero { padding: 60px 0 90px; overflow: hidden; }
+.hero-grid {
+display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 42px; align-items: center;
+min-height: calc(100vh - 110px);
+}
+.hero-copy h1 {
+font-family: 'Cormorant Garamond', serif;
+font-size: clamp(4rem, 8vw, 7.4rem);
+line-height: 0.9; letter-spacing: -0.055em;
+max-width: 9.6ch; margin: 18px 0 20px;
+}
+.hero-copy h1 span { color: var(--green-deep); }
+.hero-copy p {
+max-width: 610px; color: var(--muted); font-size: 1.14rem; line-height: 1.75;
+margin-bottom: 28px;
+}
+.hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 28px; }
+.btn {
+display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+padding: 16px 24px; border-radius: 999px; border: 1px solid transparent;
+cursor: pointer; transition: 0.25s ease; font-weight: 800;
+}
+.btn-primary {
+background: var(--green-deep); color: white; box-shadow: 0 16px 36px rgba(46,125,50,0.24);
+}
+.btn-primary:hover { transform: translateY(-2px); background: #236428; }
+.btn-secondary {
+background: rgba(255,255,255,0.72); border-color: rgba(23,26,22,0.08); color: var(--ink);
+backdrop-filter: blur(12px);
+}
+.btn-secondary:hover { border-color: rgba(46,125,50,0.25); transform: translateY(-2px); }
+
+.hero-proof {
+display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; max-width: 660px;
+}
+.proof-chip {
+background: rgba(255,255,255,0.72); border: 1px solid var(--line); border-radius: 18px;
+padding: 16px; box-shadow: var(--shadow-soft);
+transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.proof-chip:hover { transform: translateY(-3px); box-shadow: var(--shadow-float); }
+.proof-chip strong { display: block; font-size: 1.15rem; margin-bottom: 4px; }
+.proof-chip span { color: var(--muted); font-size: 0.92rem; }
+
+.hero-visual {
+position: relative; min-height: 720px; display: grid; place-items: center;
+}
+.hero-note {
+position: absolute; z-index: 4; right: -10px; top: 10px;
+padding: 14px 16px; border-radius: 20px; background: rgba(255,255,255,0.86);
+border: 1px solid rgba(23,26,22,0.08); box-shadow: var(--shadow-float); max-width: 220px;
+}
+.hero-note strong { display: block; margin-bottom: 4px; font-size: 0.95rem; }
+.hero-note span { color: var(--muted); font-size: 0.84rem; line-height: 1.55; }
+.ambient-orb, .ambient-orb-2 {
+position: absolute; border-radius: 50%; filter: blur(8px);
+}
+.ambient-orb {
+width: 340px; height: 340px; right: -20px; top: 40px; background: rgba(165,214,167,0.34);
+}
+.ambient-orb-2 {
+width: 220px; height: 220px; left: 10px; bottom: 120px; background: rgba(242,239,231,0.9);
+}
+.phone-stack {
+position: relative; width: min(100%, 520px); height: 680px;
+}
+.phone {
+position: absolute; width: 330px; background: rgba(255,255,255,0.88); border: 1px solid rgba(18, 24, 18, 0.07);
+box-shadow: var(--shadow); border-radius: 34px; backdrop-filter: blur(14px); overflow: hidden;
+}
+.phone::before {
+content: ""; position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+width: 96px; height: 16px; border-radius: 99px; background: rgba(26,26,26,0.82);
+z-index: 3;
+}
+.phone-a { right: 0; top: 40px; transform: rotate(3.5deg); }
+.phone-b { left: 10px; bottom: 0; transform: rotate(-7deg); }
+.screen { padding: 44px 20px 20px; min-height: 590px; background: linear-gradient(180deg, #fcfcf9 0%, #f4f0e8 100%); }
+.status {
+display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #495347; margin-bottom: 20px;
+}
+.card {
+border-radius: 24px; background: rgba(255,255,255,0.9); border: 1px solid rgba(23,26,22,0.06); box-shadow: var(--shadow-soft);
+}
+.scan-card { padding: 18px; margin-bottom: 18px; }
+.scan-photo {
+border-radius: 22px; overflow: hidden; height: 180px; position: relative; margin-bottom: 14px;
+background: linear-gradient(135deg,#d9e9d6,#f5efe5 55%,#f8f8f2);
+}
+.scan-photo::before {
+content: "Pantry camera";
+position: absolute; left: 16px; top: 16px; z-index: 2;
+padding: 7px 10px; border-radius: 999px; background: rgba(255,255,255,0.82);
+color: var(--green-deep); font-size: 11px; font-weight: 800; letter-spacing: 0.02em;
+}
+.scan-photo::after {
+content: ""; position: absolute; inset: 18px; border: 2px dashed rgba(46,125,50,0.3); border-radius: 18px;
+}
+.scan-receipt {
+position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(-6deg);
+width: 132px; height: 150px; border-radius: 16px; background: rgba(255,255,255,0.95); box-shadow: 0 20px 30px rgba(0,0,0,0.08);
+padding: 14px;
+}
+.scan-receipt .r-line { height: 8px; border-radius: 99px; background: #d9e2d5; margin-bottom: 8px; }
+.scan-receipt .r-line.short { width: 52%; }
+.scan-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 4px; }
+.scan-sub { color: var(--muted); font-size: 0.92rem; }
+.mini-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.mini-tags span {
+padding: 8px 12px; border-radius: 999px; background: var(--green-wash); color: var(--green-deep); font-size: 12px; font-weight: 800;
+}
+
+.inventory-card { padding: 18px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.inventory-list { display: grid; gap: 12px; margin-top: 14px; }
+.inventory-item {
+display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center;
+padding: 12px; border-radius: 18px; background: #fbfaf6; border: 1px solid rgba(23,26,22,0.05);
+}
+.emoji-badge {
+width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 22px;
+background: linear-gradient(180deg,#f1f5e8,#fff);
+}
+.days { font-size: 12px; font-weight: 800; padding: 8px 10px; border-radius: 999px; }
+.days.low { background: #e7f5e8; color: var(--green-deep); }
+.days.mid { background: #fff5d5; color: #b76f00; }
+.days.hot { background: #ffe0db; color: #c14f32; }
+
+.detail-shell {
+display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center;
+padding: 34px; border-radius: var(--radius-xl); background: rgba(255,255,255,0.78); border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.detail-stage {
+min-height: 480px; border-radius: 28px; background: linear-gradient(180deg,#f1f5ea,#fbf7ef); position: relative; overflow: hidden;
+display: grid; place-items: center; border: 1px solid rgba(23,26,22,0.05);
+}
+.storage-pill, .days-pill {
+position: absolute; top: 18px; padding: 12px 14px; border-radius: 999px; font-size: 13px; font-weight: 800;
+background: rgba(255,255,255,0.9); border: 1px solid var(--line); box-shadow: var(--shadow-soft);
+}
+.storage-pill { left: 18px; }
+.days-pill { right: 18px; color: #c76525; }
+.food-hero {
+width: 220px; height: 220px; border-radius: 50%; display: grid; place-items: center; font-size: 110px;
+background: radial-gradient(circle at 30% 20%, #fff, #f5e9d9 55%, #e7d3b1 100%); box-shadow: inset 0 12px 24px rgba(255,255,255,0.55), 0 24px 40px rgba(64,48,27,0.12);
+}
+.detail-metrics {
+position: absolute; bottom: 22px; left: 22px; right: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+}
+.metric {
+background: rgba(255,255,255,0.9); border-radius: 18px; padding: 14px; border: 1px solid var(--line);
+}
+.metric strong { display: block; font-size: 1.06rem; margin-top: 6px; }
+.detail-copy h3 {
+font-family: 'Cormorant Garamond', serif; font-size: clamp(2.4rem, 4vw, 4rem); line-height: 0.94; margin-bottom: 12px;
+}
+.detail-copy p { color: var(--muted); margin-bottom: 22px; font-size: 1.04rem; }
+.detail-specs {
+display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin: 0 0 22px;
+}
+.detail-spec {
+padding: 14px 16px; border-radius: 18px; background: #fbfaf6; border: 1px solid rgba(23,26,22,0.05);
+}
+.detail-spec small { display: block; color: var(--muted); margin-bottom: 5px; }
+.detail-spec strong { font-size: 1rem; }
+.insight-list { display: grid; gap: 12px; margin-bottom: 24px; }
+.insight {
+display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start;
+padding: 14px 0; border-bottom: 1px solid rgba(23,26,22,0.08);
+}
+.insight .dot {
+width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--green-wash); color: var(--green-deep); font-size: 12px; font-weight: 800;
+}
+
+.split-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 34px; align-items: start; }
+.steps-grid { display: grid; gap: 18px; }
+.step-card {
+padding: 24px; border-radius: 24px; background: rgba(255,255,255,0.76); border: 1px solid var(--line); box-shadow: var(--shadow-soft);
+}
+.step-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.step-no {
+width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+background: var(--green-deep); color: white; font-weight: 800;
+}
+.step-card h3 { margin-bottom: 8px; font-size: 1.24rem; }
+.step-card p { color: var(--muted); }
+
+.recipe-panel {
+padding: 22px; border-radius: var(--radius-xl); background: linear-gradient(180deg,#fff 0%,#faf6ee 100%); border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.recipe-panel::after,
+.problem-card::after,
+.chart-card::after,
+.poll-card::after,
+.community-stack::after {
+content: "";
+position: absolute;
+inset: 0;
+pointer-events: none;
+background: linear-gradient(180deg, rgba(255,255,255,0.22), transparent 28%);
+}
+.recipe-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 18px; }
+.recipe-card {
+border-radius: 22px; overflow: hidden; background: white; border: 1px solid rgba(23,26,22,0.06); box-shadow: var(--shadow-soft);
+transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.recipe-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-float); }
+.recipe-thumb {
+aspect-ratio: 1.15; display: grid; place-items: center; font-size: 62px;
+background: linear-gradient(180deg,#f5ecde,#fff8ed);
+}
+.recipe-info { padding: 14px; }
+.recipe-info strong { display: block; margin-bottom: 4px; }
+.recipe-info span { color: var(--muted); font-size: 0.92rem; }
+
+.problem-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 30px; align-items: stretch; }
+.problem-card, .chart-card {
+border-radius: var(--radius-xl); background: rgba(255,255,255,0.78); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 28px;
+position: relative; overflow: hidden;
+}
+.problem-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+.problem-stat {
+padding: 20px; border-radius: 22px; background: #fcfbf6; border: 1px solid rgba(23,26,22,0.05);
+}
+.problem-stat strong {
+font-family: 'Cormorant Garamond', serif; font-size: 3rem; line-height: 0.9; display: block; margin-bottom: 8px; color: var(--green-deep);
+}
+.problem-stat span { color: var(--muted); font-size: 0.92rem; }
+.chart-card h3 { font-size: 1.2rem; margin-bottom: 18px; }
+.bar-wrap { display: grid; gap: 16px; }
+.bar-row { display: grid; gap: 8px; }
+.bar-top { display: flex; justify-content: space-between; font-size: 0.95rem; }
+.bar {
+height: 12px; background: #ece8df; border-radius: 999px; overflow: hidden;
+}
+.bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green), #8dcf8a); }
+
+.counter-strip {
+display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-top: 28px;
+}
+.counter-card {
+padding: 20px; border-radius: 22px; background: rgba(255,255,255,0.78); border: 1px solid var(--line); box-shadow: var(--shadow-soft);
+}
+.counter-card strong { display: block; font-size: 1.8rem; margin-bottom: 6px; }
+.counter-card span { color: var(--muted); font-size: 0.92rem; }
+
+.engagement-grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 28px; }
+.poll-card, .community-stack {
+border-radius: var(--radius-xl); background: rgba(255,255,255,0.78); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 28px;
+position: relative; overflow: hidden;
+}
+.poll-question { font-size: 1.25rem; font-weight: 800; margin-bottom: 18px; }
+.vote-row, .guess-grid { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.vote-btn, .guess-btn, .swipe-btn {
+padding: 14px 18px; border-radius: 16px; border: 1px solid rgba(23,26,22,0.08); background: white; cursor: pointer; font-weight: 800; transition: 0.2s ease;
+}
+.vote-btn:hover, .guess-btn:hover, .swipe-btn:hover { transform: translateY(-2px); border-color: rgba(46,125,50,0.3); }
+.feedback-box {
+min-height: 68px; border-radius: 18px; background: #f8f5ed; border: 1px dashed rgba(46,125,50,0.18); padding: 16px; color: var(--muted);
+transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+.feedback-box.active {
+transform: translateY(-2px);
+background: #f2f8ef;
+border-color: rgba(46,125,50,0.28);
+color: #4c5b49;
+}
+
+.community-stack { display: grid; gap: 20px; }
+.swipe-shell { display: grid; grid-template-columns: 1fr 280px; gap: 18px; }
+.swipe-card {
+position: relative; min-height: 430px; border-radius: 30px; overflow: hidden; background: linear-gradient(180deg,#f0f5ea 0%, #f9f4eb 100%); border: 1px solid rgba(23,26,22,0.06);
+box-shadow: var(--shadow-float);
+}
+.swipe-status {
+position: absolute; right: 18px; top: 18px; z-index: 2; padding: 10px 12px;
+border-radius: 999px; background: rgba(255,255,255,0.84); border: 1px solid rgba(23,26,22,0.08);
+font-size: 12px; font-weight: 800; color: var(--green-deep);
+}
+.swipe-image {
+height: 64%; background: linear-gradient(180deg, rgba(255,255,255,0.1), rgba(0,0,0,0.1)), linear-gradient(135deg,#cfe6c9,#f5e7d0); display: grid; place-items: center; font-size: 104px;
+}
+.swipe-meta { padding: 20px 20px 24px; }
+.swipe-kicker { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.tag {
+padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; background: rgba(255,255,255,0.78); border: 1px solid rgba(23,26,22,0.08);
+}
+.swipe-meta h3 { font-size: 1.7rem; margin-bottom: 6px; }
+.swipe-meta p { color: var(--muted); margin-bottom: 14px; }
+.swipe-actions { display: flex; gap: 12px; }
+.swipe-rail { display: grid; gap: 12px; }
+.mini-card {
+padding: 14px; border-radius: 18px; background: #fbfaf5; border: 1px solid rgba(23,26,22,0.06);
+}
+.mini-card strong { display: block; margin-bottom: 4px; }
+.mini-card span { color: var(--muted); font-size: 0.92rem; line-height: 1.6; }
+.chat-card {
+padding: 18px; border-radius: 24px; background: #f9f7f1; border: 1px solid rgba(23,26,22,0.06);
+}
+.chat-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.avatar {
+width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg,#daebd6,#f3efe7);
+}
+.bubble-stack { display: grid; gap: 10px; }
+.bubble {
+max-width: 82%; padding: 12px 14px; border-radius: 18px; font-size: 0.95rem;
+}
+.bubble.me { margin-left: auto; background: var(--green-deep); color: white; border-bottom-right-radius: 6px; }
+.bubble.them { background: white; border: 1px solid rgba(23,26,22,0.06); color: var(--ink); border-bottom-left-radius: 6px; }
+
+.impact-band {
+padding: 40px; border-radius: 36px; background: linear-gradient(135deg,#255d2b 0%, #33763b 100%); color: white; box-shadow: 0 26px 70px rgba(38,92,43,0.22);
+}
+.impact-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; margin-top: 24px; }
+.impact-box {
+padding: 22px; border-radius: 24px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+}
+.impact-box strong {
+display: block; font-family: 'Cormorant Garamond', serif; font-size: 3rem; line-height: 0.9; margin-bottom: 8px;
+}
+
+.closing {
+text-align: center; padding: 110px 0 70px;
+}
+.closing h2 {
+font-family: 'Cormorant Garamond', serif; font-size: clamp(3.2rem, 6vw, 5.7rem); line-height: 0.92; letter-spacing: -0.05em; margin: 16px auto; max-width: 11ch;
+}
+.closing p { max-width: 620px; margin: 0 auto 26px; color: var(--muted); font-size: 1.06rem; }
+.creator {
+margin-top: 40px; font-size: 0.92rem; color: #768173;
+}
+.creator strong { color: var(--ink); }
+
+footer {
+padding: 24px 0 46px; text-align: center; color: #798275; font-size: 0.92rem;
+}
+
+.fade-up {
+opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 1100px) {
+.hero-grid, .detail-shell, .split-grid, .problem-grid, .engagement-grid { grid-template-columns: 1fr; }
+.hero-visual { min-height: auto; }
+.phone-stack { height: 740px; margin: 0 auto; }
+.swipe-shell { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+.nav-links { display: none; }
+.section { padding: 86px 0; }
+.hero { padding-top: 28px; }
+.hero-proof, .problem-stats, .counter-strip, .impact-grid, .detail-metrics, .detail-specs { grid-template-columns: 1fr; }
+.phone-stack { width: 100%; height: 790px; }
+.phone { width: 290px; }
+.phone-a { right: 0; }
+.phone-b { left: 0; }
+.recipe-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<nav class="site-nav">
+<div class="shell">
+<a href="#top" class="brand">
+<span class="brand-mark">🌿</span>
+<span>REGRO</span>
+</a>
+<div class="nav-links">
+<a href="#quiz">Quick Test</a>
+<a href="#problem">Problem</a>
+<a href="#solution">Solution</a>
+<a href="#product">Product</a>
+<a href="#community">Community</a>
+</div>
+</div>
+</nav>
+
+<main id="top">
+<section class="hero">
+<div class="shell hero-grid">
+<div class="hero-copy fade-up">
+<div class="section-kicker">Eco-tech product story</div>
+<span class="eyebrow">Interactive showcase website · eco product concept</span>
+<h1>How Much Food Are You <span>Wasting</span> Without Realizing?</h1>
+<p>
+REGRO turns kitchen guesswork into calm decisions — scan what you bought, see what is expiring, cook sooner, and share surplus nearby before it becomes waste.
+</p>
+<div class="hero-actions">
+<a class="btn btn-primary" href="#quiz">Take the Quick Test</a>
+<a class="btn btn-secondary" href="#product">See the Product Mockups</a>
+</div>
+<div class="hero-proof">
+<div class="proof-chip"><strong>60%</strong><span>of food waste starts at home</span></div>
+<div class="proof-chip"><strong>90%+</strong><span>have forgotten food before expiry</span></div>
+<div class="proof-chip"><strong>1 system</strong><span>to track, cook, share, reduce waste</span></div>
+</div>
+</div>
+
+<div class="hero-visual fade-up">
+<div class="ambient-orb"></div>
+<div class="ambient-orb-2"></div>
+<div class="hero-note">
+<strong>Feels like a real product</strong>
+<span>Input, tracking, recipe action, and neighbor sharing are visible above the fold.</span>
+</div>
+<div class="phone-stack">
+<article class="phone phone-a">
+<div class="screen">
+<div class="status"><span>9:41</span><span>REGRO</span></div>
+<div class="card scan-card">
+<div class="scan-photo">
+<div class="scan-receipt">
+<div class="r-line" style="width:64%"></div>
+<div class="r-line short"></div>
+<div class="r-line" style="width:76%"></div>
+<div class="r-line" style="width:58%"></div>
+<div class="r-line" style="width:70%"></div>
+</div>
+</div>
+<div class="scan-title">Smart Input</div>
+<div class="scan-sub">Sync grocery orders or scan a paper receipt to build your food inventory in seconds.</div>
+<div class="mini-tags">
+<span>Receipt scan</span>
+<span>Sam's Club sync</span>
+<span>Auto-categorized</span>
+</div>
+</div>
+<div class="card inventory-card">
+<div class="row"><strong>Items added today</strong><span style="color:var(--muted);font-size:13px;">12 ingredients</span></div>
+<div class="inventory-list">
+<div class="inventory-item">
+<div class="emoji-badge">🍅</div>
+<div><strong>Tomatoes</strong><div style="color:var(--muted);font-size:13px;">Room temperature · 68%</div></div>
+<div class="days mid">2 days left</div>
+</div>
+<div class="inventory-item">
+<div class="emoji-badge">🥩</div>
+<div><strong>Beef slices</strong><div style="color:var(--muted);font-size:13px;">Refrigerated · 45%</div></div>
+<div class="days hot">Today</div>
+</div>
+<div class="inventory-item">
+<div class="emoji-badge">🥬</div>
+<div><strong>Spinach</strong><div style="color:var(--muted);font-size:13px;">Fridge drawer · 75%</div></div>
+<div class="days low">4 days left</div>
+</div>
+</div>
+</div>
+</div>
+</article>
+
+<article class="phone phone-b">
+<div class="screen">
+<div class="status"><span>9:41</span><span>Nearby sharing</span></div>
+<div class="card" style="padding:18px; margin-bottom:16px;">
+<div class="row" style="margin-bottom:12px;"><strong>Community Match</strong><span style="color:var(--muted);font-size:13px;">0.8 km away</span></div>
+<div style="height:180px;border-radius:22px;background:linear-gradient(135deg,#dcead4,#f8ebd5);display:grid;place-items:center;font-size:82px;margin-bottom:14px;">🍞</div>
+<div style="font-size:1.2rem;font-weight:800;margin-bottom:6px;">Fresh sourdough</div>
+<div style="color:var(--muted);font-size:0.94rem;line-height:1.65;">Neighbor baked too much this morning. Pick up today before 7 PM.</div>
+<div style="display:flex;gap:10px;margin-top:16px;">
+<button class="swipe-btn">Skip</button>
+<button class="swipe-btn" style="background:var(--green-deep);color:white;border-color:transparent;">Interested</button>
+</div>
+</div>
+<div class="chat-card">
+<div class="chat-head"><div class="avatar">S</div><div><strong>Sarah</strong><div style="font-size:12px;color:var(--muted);">Direct message</div></div></div>
+<div class="bubble-stack">
+<div class="bubble them">Hi! I can keep the bread for another hour if you want it 😊</div>
+<div class="bubble me">Yes please — I can come by at 6:15.</div>
+<div class="bubble them">Perfect, I'll leave it at the front desk.</div>
+</div>
+</div>
+</div>
+</article>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section" id="quiz">
+<div class="shell">
+<div style="display:flex;justify-content:space-between;gap:18px;align-items:end;flex-wrap:wrap;margin-bottom:18px;" class="fade-up">
+<div style="color:var(--muted);font-size:0.95rem;">Engage → Awareness → Solution → Impression</div>
+<div style="min-width:260px;flex:0 1 320px;">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px;"><span>User journey progress</span><span>Stage 1 / 4</span></div>
+<div style="height:8px;background:#eae5da;border-radius:999px;overflow:hidden;"><div style="width:28%;height:100%;background:linear-gradient(90deg,var(--green-deep),var(--green-soft));border-radius:inherit;"></div></div>
+</div>
+</div>
+<div class="section-head fade-up">
+<div class="section-kicker">Engage first</div>
+<span class="eyebrow">Quick interaction</span>
+<h2>Food Waste Quick Test</h2>
+<p>A short entry interaction that turns passive scrolling into personal reflection before the product story unfolds.</p>
+</div>
+<div class="detail-shell fade-up" style="align-items:stretch;">
+<div>
+<div class="problem-card" style="height:100%;">
+<span class="eyebrow" style="margin-bottom:14px;">3 questions · instant feedback</span>
+<div id="quizContent"></div>
+<div class="row" id="quizNav" style="margin-top:22px;">
+<button class="btn btn-secondary" id="prevBtn">Back</button>
+<button class="btn btn-primary" id="nextBtn">Next</button>
+</div>
+</div>
+</div>
+<div>
+<div class="problem-card" style="height:100%; background:linear-gradient(180deg,#f8f5ed,#fffdf8);">
+<h3 style="font-size:1.4rem;margin-bottom:14px;">What this interaction is doing</h3>
+<div class="insight-list">
+<div class="insight"><div class="dot">1</div><div><strong>Engage first</strong><div style="color:var(--muted);">Users click before they start reading, which improves dwell time.</div></div></div>
+<div class="insight"><div class="dot">2</div><div><strong>Make the issue personal</strong><div style="color:var(--muted);">The result reframes food waste as a daily behavior, not a distant statistic.</div></div></div>
+<div class="insight"><div class="dot">3</div><div><strong>Bridge into REGRO</strong><div style="color:var(--muted);">Every outcome points naturally to tracking, recipes, and community sharing.</div></div></div>
+</div>
+<div class="feedback-box" id="liveFeedback">Choose an answer to see a more playful reaction here.</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;">
+<div style="padding:14px;border-radius:16px;background:#fcfbf6;border:1px solid rgba(23,26,22,0.05);"><strong style="display:block;">Fast</strong><span style="color:var(--muted);font-size:12px;">3 taps only</span></div>
+<div style="padding:14px;border-radius:16px;background:#fcfbf6;border:1px solid rgba(23,26,22,0.05);"><strong style="display:block;">Personal</strong><span style="color:var(--muted);font-size:12px;">User-specific outcome</span></div>
+<div style="padding:14px;border-radius:16px;background:#fcfbf6;border:1px solid rgba(23,26,22,0.05);"><strong style="display:block;">Sticky</strong><span style="color:var(--muted);font-size:12px;">Raises dwell time</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section" id="problem">
+<div class="shell">
+<div class="section-head fade-up">
+<div class="section-kicker">Make the problem visible</div>
+<span class="eyebrow">Awareness</span>
+<h2>The real crisis begins at home.</h2>
+<p>Food waste is not only a logistics problem. It lives in fridge drawers, half-used produce, forgotten leftovers, and purchases that quietly expire out of sight.</p>
+</div>
+<div class="problem-grid fade-up">
+<div class="problem-card">
+<h3 style="font-size:1.35rem; margin-bottom:10px;">Household behavior is the hidden source.</h3>
+<p style="color:var(--muted); max-width: 56ch;">REGRO focuses on the everyday moments that create waste: buying too much, losing track of storage conditions, and waiting until ingredients no longer look fresh.</p>
+<div class="problem-stats">
+<div class="problem-stat"><strong>60%</strong><span>of food waste originates from households</span></div>
+<div class="problem-stat"><strong>90%+</strong><span>have forgotten food before it expired</span></div>
+<div class="problem-stat"><strong>55%</strong><span>discard food because it looks less fresh</span></div>
+</div>
+</div>
+<div class="chart-card">
+<h3>Where waste happens most often</h3>
+<div class="bar-wrap">
+<div class="bar-row">
+<div class="bar-top"><span>Forgotten in fridge</span><strong>91%</strong></div>
+<div class="bar"><span style="width:91%"></span></div>
+</div>
+<div class="bar-row">
+<div class="bar-top"><span>Bought more than needed</span><strong>73%</strong></div>
+<div class="bar"><span style="width:73%"></span></div>
+</div>
+<div class="bar-row">
+<div class="bar-top"><span>Appearance judged as “not fresh”</span><strong>55%</strong></div>
+<div class="bar"><span style="width:55%"></span></div>
+</div>
+<div class="bar-row">
+<div class="bar-top"><span>No clear storage method</span><strong>49%</strong></div>
+<div class="bar"><span style="width:49%"></span></div>
+</div>
+</div>
+<div class="counter-strip">
+<div class="counter-card"><strong id="visitCount">1,284</strong><span>people viewed this product story</span></div>
+<div class="counter-card"><strong id="quizCount">437</strong><span>quick tests completed</span></div>
+<div class="counter-card"><strong id="clickCount">2,918</strong><span>interactions recorded</span></div>
+<div class="counter-card"><strong id="communityCount">126</strong><span>community cards explored</span></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section" id="solution">
+<div class="shell">
+<div class="section-head fade-up">
+<div class="section-kicker">Present the system</div>
+<span class="eyebrow">Structured solution</span>
+<h2>REGRO is a smart expiration tracking system for real households.</h2>
+<p>Instead of overwhelming users with data, REGRO simplifies food management into three clear stages: input, tracking, and action.</p>
+</div>
+<div class="split-grid fade-up">
+<div class="steps-grid">
+<article class="step-card">
+<div class="step-top"><div class="step-no">1</div><span class="eyebrow">Smart Input</span></div>
+<h3>Capture what enters the home</h3>
+<p>Connect online grocery purchases, scan receipts for offline shopping, and automatically classify ingredients into a clean inventory.</p>
+</article>
+<article class="step-card">
+<div class="step-top"><div class="step-no">2</div><span class="eyebrow">Smart Tracking</span></div>
+<h3>See what matters before it is too late</h3>
+<p>Track remaining days, storage conditions, and leftover proportion with clear urgency indicators that feel calm, not stressful.</p>
+</article>
+<article class="step-card">
+<div class="step-top"><div class="step-no">3</div><span class="eyebrow">Smart Action</span></div>
+<h3>Cook sooner, waste less, share nearby</h3>
+<p>Turn expiring ingredients into recipe recommendations, or offer surplus food to nearby neighbors through a simple community flow.</p>
+</article>
+</div>
+<div class="recipe-panel">
+<div class="row"><strong style="font-size:1.24rem;">Smart Action preview</strong><span style="color:var(--muted);font-size:13px;">visual only</span></div>
+<div class="recipe-grid">
+<article class="recipe-card">
+<div class="recipe-thumb">🍅</div>
+<div class="recipe-info"><strong>Tomato & Egg</strong><span>Uses tomatoes with 2 days left</span></div>
+</article>
+<article class="recipe-card">
+<div class="recipe-thumb">🥩</div>
+<div class="recipe-info"><strong>Tomato Beef</strong><span>Prioritizes beef expiring today</span></div>
+</article>
+<article class="recipe-card">
+<div class="recipe-thumb">🥣</div>
+<div class="recipe-info"><strong>Vegetable Soup</strong><span>Ideal for mixed leftovers</span></div>
+</article>
+<article class="recipe-card">
+<div class="recipe-thumb">🥬</div>
+<div class="recipe-info"><strong>Quick Green Pasta</strong><span>Spinach-friendly weeknight meal</span></div>
+</article>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section" id="product">
+<div class="shell">
+<div class="section-head fade-up">
+<div class="section-kicker">Show the product</div>
+<span class="eyebrow">Core product UI</span>
+<h2>A tracking detail page that feels like a real product, not a class mockup.</h2>
+<p>The centerpiece of REGRO is a high-fidelity food detail view: clear storage logic, visible urgency, and an immediate path into recipe action.</p>
+</div>
+<div class="detail-shell fade-up">
+<div class="detail-stage">
+<div class="storage-pill">Optimal storage · Refrigerated</div>
+<div class="days-pill">2 days left</div>
+<div class="food-hero">🍅</div>
+<div class="detail-metrics">
+<div class="metric"><small style="color:var(--muted)">Remaining portion</small><strong>68%</strong></div>
+<div class="metric"><small style="color:var(--muted)">Waste risk</small><strong>Medium</strong></div>
+<div class="metric"><small style="color:var(--muted)">Best next action</small><strong>Cook tonight</strong></div>
+</div>
+</div>
+<div class="detail-copy">
+<span class="eyebrow">Food Tracking Detail</span>
+<h3>Cherry Tomatoes</h3>
+<p>
+A calm, app-like detail page helps users decide fast: store correctly, cook now, or share before waste happens.
+It keeps the interaction product-focused and visually premium.
+</p>
+<div class="detail-specs">
+<div class="detail-spec"><small>Category</small><strong>Produce · Daily cooking staple</strong></div>
+<div class="detail-spec"><small>Best use moment</small><strong>Tonight or tomorrow lunch</strong></div>
+<div class="detail-spec"><small>Storage tip</small><strong>Dry box · low moisture</strong></div>
+<div class="detail-spec"><small>Suggested action</small><strong>Cook first, then share extras</strong></div>
+</div>
+<div class="insight-list">
+<div class="insight"><div class="dot">✓</div><div><strong>Storage intelligence</strong><div style="color:var(--muted);">Top-left storage status keeps practical information visible at a glance.</div></div></div>
+<div class="insight"><div class="dot">✓</div><div><strong>Urgency clarity</strong><div style="color:var(--muted);">Remaining days stay fixed at top-right so risk feels obvious, not hidden.</div></div></div>
+<div class="insight"><div class="dot">✓</div><div><strong>Recipe handoff</strong><div style="color:var(--muted);">The next screen is not a dead end — it becomes a visual recipe recommendation flow.</div></div></div>
+</div>
+<a href="#recipes" class="btn btn-primary product-click">View Recipes</a>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section" id="recipes">
+<div class="shell">
+<div class="section-head fade-up">
+<div class="section-kicker">Turn urgency into action</div>
+<span class="eyebrow">Recipe UI</span>
+<h2>Simple recommendation cards that feel useful instantly.</h2>
+<p>No heavy logic is needed here — the purpose is to show how expiring ingredients become immediate, visually clear next steps.</p>
+</div>
+<div class="recipe-grid fade-up" style="grid-template-columns: repeat(4, minmax(0,1fr));">
+<article class="recipe-card"><div class="recipe-thumb">🍳</div><div class="recipe-info"><strong>Tomato & Egg</strong><span>15 min · low effort</span></div></article>
+<article class="recipe-card"><div class="recipe-thumb">🍲</div><div class="recipe-info"><strong>Tomato Beef</strong><span>Uses beef expiring today</span></div></article>
+<article class="recipe-card"><div class="recipe-thumb">🥪</div><div class="recipe-info"><strong>Open-Face Toast</strong><span>Perfect for fresh bread surplus</span></div></article>
+<article class="recipe-card"><div class="recipe-thumb">🥗</div><div class="recipe-info"><strong>Green Bowl</strong><span>Quick spinach cleanup meal</span></div></article>
+</div>
+</div>
+</section>
+
+<section class="section" id="community">
+<div class="shell">
+<div class="section-head fade-up">
+<div class="section-kicker">Make it social</div>
+<span class="eyebrow">Community sharing</span>
+<h2>Nearby food sharing, reimagined as a swipe-style browsing experience.</h2>
+<p>Inspired by HappyCow and Tinder-style interaction, this section makes REGRO feel like a living community product instead of a static explanation block.</p>
+</div>
+<div class="engagement-grid fade-up">
+<div class="community-stack">
+<div class="swipe-shell">
+<article class="swipe-card">
+<div class="swipe-status">Live nearby feed</div>
+<div class="swipe-image" id="swipeEmoji">🍞</div>
+<div class="swipe-meta">
+<div class="swipe-kicker">
+<span class="tag" id="swipeDistance">0.8 km away</span>
+<span class="tag" id="swipeDays">Best today</span>
+</div>
+<h3 id="swipeTitle">Fresh sourdough loaf</h3>
+<p id="swipeDesc">Baked this morning — too much for one household. Available for pickup before dinner.</p>
+<div class="swipe-actions">
+<button class="swipe-btn" id="skipBtn">Skip</button>
+<button class="swipe-btn" id="interestBtn" style="background:var(--green-deep);color:white;border-color:transparent;">Interested</button>
+</div>
+</div>
+</article>
+<div class="swipe-rail">
+<div class="mini-card"><strong>Nearby now</strong><span>Bread, beef, greens, and ready-to-share leftovers from people around you.</span></div>
+<div class="mini-card"><strong>Swipe right</strong><span>Mark interest and trigger a direct message flow.</span></div>
+<div class="mini-card"><strong>Swipe left</strong><span>Skip quickly without cluttering the experience.</span></div>
+</div>
+</div>
+
+<div class="chat-card">
+<div class="chat-head"><div class="avatar">L</div><div><strong>Lina · 0.8 km away</strong><div style="font-size:12px;color:var(--muted);">Neighbor DM mockup</div></div></div>
+<div class="bubble-stack">
+<div class="bubble them">Hi! I still have two portions of tomato beef left if you want them.</div>
+<div class="bubble me">That would be amazing — I can pick them up in 20 minutes.</div>
+<div class="bubble them">Perfect. I’ll pack them and leave them with the concierge.</div>
+</div>
+</div>
+</div>
+
+<div class="poll-card">
+<span class="eyebrow" style="margin-bottom:16px;">Lightweight engagement</span>
+<div class="poll-question">Have you wasted food this week?</div>
+<div class="vote-row">
+<button class="vote-btn" data-vote="yes">Yes</button>
+<button class="vote-btn" data-vote="no">No</button>
+</div>
+<div class="feedback-box" id="wasteFeedback">Tap an answer to participate.</div>
+
+<div class="poll-question" style="margin-top:24px;">Guess how much food waste comes from households.</div>
+<div class="guess-grid">
+<button class="guess-btn" data-guess="35">35%</button>
+<button class="guess-btn" data-guess="60">60%</button>
+<button class="guess-btn" data-guess="82">82%</button>
+</div>
+<div class="feedback-box" id="guessFeedback">Choose a guess to reveal the answer.</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section">
+<div class="shell fade-up">
+<div class="impact-band">
+<span class="eyebrow" style="background:rgba(255,255,255,0.12); color:white; border-color:rgba(255,255,255,0.16);">Impact</span>
+<div class="impact-grid">
+<div class="impact-box"><strong>8–10%</strong><span>of global greenhouse gas emissions are linked to food waste.</span></div>
+<div class="impact-box"><strong>$1T+</strong><span>in economic loss happens globally every year.</span></div>
+<div class="impact-box"><strong>1 better habit</strong><span>started at home can reduce both cost and environmental impact.</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="closing">
+<div class="shell fade-up">
+<span class="eyebrow">Final impression</span>
+<h2>Rethink How You Use Food</h2>
+<p>REGRO is designed as a startup-style product concept: clear problem framing, intentional UX, visual realism, and just enough interactivity to make the story memorable.</p>
+<div class="hero-actions" style="justify-content:center;">
+<a href="#quiz" class="btn btn-primary">Try the Quick Test</a>
+<a href="#community" class="btn btn-secondary community-click">Explore Community UI</a>
+</div>
+<div class="creator">Created by <strong>Yijun Liu</strong></div>
+</div>
+</section>
+</main>
+
+<footer>
+REGRO · Interactive showcase website concept for reducing household food waste.
+</footer>
+
+<script>
+const quizData = [
+{ question: "How often do you cook per week?", options: ["1-2 times", "3-4 times", "5-7 times"], scores: [2, 1, 0] },
+{ question: "Do you forget food in your fridge?", options: ["Often", "Sometimes", "Never"], scores: [2, 1, 0] },
+{ question: "Do you throw away food because it does not look fresh?", options: ["Often", "Sometimes", "Never"], scores: [2, 1, 0] }
+];
+
+const playfulFeedback = [
+"You might be wasting more food than you think 👀",
+"A little tracking could change a lot in your kitchen.",
+"You’re doing better than many users already 🌿"
+];
+
+let currentQ = 0;
+let answers = [];
+
+function renderQuiz() {
+const content = document.getElementById('quizContent');
+const nav = document.getElementById('quizNav');
+if (currentQ >= quizData.length) {
+const total = answers.reduce((sum, index, i) => sum + quizData[i].scores[index], 0);
+let level = 'LOW', tone = '#2e7d32', bg = '#e8f5e8', message = "You're doing better than most users — but REGRO could still save you time.";
+if (total > 2 && total <= 4) {
+level = 'MEDIUM'; tone = '#ad7700'; bg = '#fff2cc'; message = "There’s some hidden waste in your routine. REGRO helps catch it earlier.";
+}
+if (total > 4) {
+level = 'HIGH'; tone = '#b84b34'; bg = '#ffe2db'; message = "You might be wasting more food than you think 👀 REGRO is built exactly for this moment.";
+}
+content.innerHTML = `
+<div>
+<span class="eyebrow" style="margin-bottom:16px;">Your result</span>
+<div style="display:inline-block;padding:14px 22px;border-radius:18px;background:${bg};color:${tone};font-weight:800;font-size:1.15rem;">${level} food waste level</div>
+<p style="margin:18px 0 0;color:var(--muted);font-size:1.02rem;line-height:1.75;">${message}</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;">
+<button class="btn btn-primary" onclick="restartQuiz()">Try Again</button>
+<a class="btn btn-secondary" href="#solution">See REGRO's Solution</a>
+</div>
+</div>`;
+nav.style.display = 'none';
+bumpCounter('quizCount', 1);
+return;
+}
+
+const q = quizData[currentQ];
+content.innerHTML = `
+<span class="eyebrow" style="margin-bottom:16px;">Question ${currentQ + 1} of ${quizData.length}</span>
+<h3 style="font-size:1.7rem;line-height:1.2;margin-bottom:20px;">${q.question}</h3>
+<div style="display:grid;gap:12px;">
+${q.options.map((opt, i) => `
+<button class="vote-btn" style="text-align:left;justify-content:flex-start;${answers[currentQ] === i ? 'border-color:rgba(46,125,50,0.45);background:var(--green-wash);' : ''}" onclick="selectOption(${i})">${opt}</button>
+`).join('')}
+</div>`;
+nav.style.display = 'flex';
+document.getElementById('prevBtn').style.visibility = currentQ === 0 ? 'hidden' : 'visible';
+document.getElementById('nextBtn').textContent = currentQ === quizData.length - 1 ? 'See Result' : 'Next';
+}
+
+function selectOption(i) {
+answers[currentQ] = i;
+const el = document.getElementById('liveFeedback');
+el.textContent = playfulFeedback[Math.min(i, playfulFeedback.length - 1)];
+el.classList.add('active');
+bumpCounter('clickCount', 1);
+renderQuiz();
+}
+
+function restartQuiz() { currentQ = 0; answers = []; renderQuiz(); }
+
+document.getElementById('prevBtn').onclick = () => { currentQ--; renderQuiz(); };
+document.getElementById('nextBtn').onclick = () => {
+if (answers[currentQ] === undefined) {
+document.getElementById('liveFeedback').textContent = 'Pick an answer first — this prototype is meant to feel interactive.';
+return;
+}
+currentQ++;
+renderQuiz();
+};
+
+const swipeCards = [
+{
+emoji: '🍞',
+title: 'Fresh sourdough loaf',
+days: 'Best today',
+distance: '0.8 km away',
+desc: 'Baked this morning — too much for one household. Available for pickup before dinner.'
+},
+{
+emoji: '🥩',
+title: 'Tomato beef leftovers',
+days: '1 day left',
+distance: 'Nearby · 1.2 km',
+desc: 'Two sealed portions cooked today. Great if you need an easy dinner after work.'
+},
+{
+emoji: '🥬',
+title: 'Extra spinach bundle',
+days: '2 days left',
+distance: '0.5 km away',
+desc: 'Still crisp, perfect for pasta or soup. I bought too much for the week.'
+}
+];
+let swipeIndex = 0;
+
+function renderSwipeCard() {
+const card = swipeCards[swipeIndex % swipeCards.length];
+document.getElementById('swipeEmoji').textContent = card.emoji;
+document.getElementById('swipeTitle').textContent = card.title;
+document.getElementById('swipeDays').textContent = card.days;
+document.getElementById('swipeDistance').textContent = card.distance;
+document.getElementById('swipeDesc').textContent = card.desc;
+}
+
+function advanceSwipe(feedback) {
+swipeIndex++;
+renderSwipeCard();
+bumpCounter('communityCount', 1);
+bumpCounter('clickCount', 1);
+const el = document.getElementById('wasteFeedback');
+el.textContent = feedback;
+el.classList.add('active');
+}
+
+document.getElementById('skipBtn').onclick = () => advanceSwipe('Skipped — but the next nearby share might be a better match.');
+document.getElementById('interestBtn').onclick = () => advanceSwipe('Nice — this is where REGRO would open a direct message thread.');
+
+document.querySelectorAll('.vote-btn[data-vote]').forEach(btn => {
+btn.addEventListener('click', () => {
+const yes = btn.dataset.vote === 'yes';
+const el = document.getElementById('wasteFeedback');
+el.textContent = yes
+? 'You are not alone — REGRO is designed exactly for households like this.'
+: 'That’s strong! You’re already doing better than most users.';
+el.classList.add('active');
+bumpCounter('clickCount', 1);
+});
+});
+
+document.querySelectorAll('.guess-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+const guess = Number(btn.dataset.guess);
+const el = document.getElementById('guessFeedback');
+el.textContent = guess === 60
+? 'Correct — roughly 60% of food waste comes from households.'
+: 'Close, but the strongest figure in this concept is 60% from households.';
+el.classList.add('active');
+bumpCounter('clickCount', 1);
+});
+});
+
+function bumpCounter(id, amount) {
+const el = document.getElementById(id);
+if (!el) return;
+const current = Number(el.textContent.replace(/[^\d]/g, '')) || 0;
+el.textContent = (current + amount).toLocaleString();
+}
+
+document.querySelectorAll('.product-click, .community-click, .btn-primary, .btn-secondary').forEach(el => {
+el.addEventListener('click', () => bumpCounter('clickCount', 1));
+});
+
+const observer = new IntersectionObserver((entries) => {
+entries.forEach(entry => {
+if (entry.isIntersecting) entry.target.classList.add('visible');
+});
+}, { threshold: 0.14 });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+renderQuiz();
+renderSwipeCard();
+</script>
+</body>
+</html>
